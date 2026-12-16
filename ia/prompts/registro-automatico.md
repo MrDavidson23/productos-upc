@@ -184,3 +184,25 @@ Ajustes de pasada: fija algorithms: ['HS256'] al verificar el token y pasa a esp
 
 Al terminar, muéstrame curl para cada caso (incluidos 400, 403, 404, 409 y un POST que mande dateAdded/addedBy falsos y demuestre que se ignoran). Crea ia/prompts/08-productos.md, agrega la fila a la bitácora y propón un commit por endpoint. No hagas commit.
 ````
+
+---
+
+### 2026-12-16 15:46:15 CST · sesión `d2b98e44`
+
+````text
+Implementa los pasos 11 a 15 de ia/planes/02-plan.md (Front en web/), más HU-E3.
+
+- Config: la URL de la API en NEXT_PUBLIC_API_URL (solo la URL, nunca secretos), con un valor por defecto http://localhost:3000.
+- api-client.ts: agrega Authorization: Bearer en todas las peticiones (también POST/PUT/DELETE); ante cualquier 401, borra el token y redirige a /login. No envía X-Jwt-Secret ni el token en el body.
+- auth.ts: login (POST /auth/login con { username, password }), logout (borra el token y va a /login), token en localStorage, rol leído del payload del JWT solo para la UI (la autorización real la hace la API).
+- /login: formulario con error genérico.
+- /products: tabla con UpcDescription, UpcCode, Categoría, SubCategoría, fecha de alta y fecha de modificación; enlace al detalle. Botones de crear, editar y eliminar solo para admin (HU-04).
+- /products/[id]: detalle completo.
+- Formulario crear/editar: selects de Categoría y SubCategoría desde la API; al cambiar la Categoría se recargan las SubCategorías y se limpia la selección (HU-E3). Valida en el cliente los campos obligatorios indicando cuál falta y avisa si el UPC ya existe en el listado (como mejora de UX; la API responde 409 igual). Muestra los mensajes de error de la API. No envía campos de auditoría.
+- Eliminar con confirmación; al confirmar desaparece del listado.
+- Navbar con el usuario, su rol y el botón de logout.
+- Si cacheComponents o partialPrefetching de next.config.ts complican páginas cliente con localStorage, desactívalos y explícalo.
+- Estilos simples con CSS, sin librerías nuevas.
+
+Al terminar, pruébalo en el navegador como admin (crear, editar, eliminar) y como manager (sin botones; si fuerzo una escritura, 403). Crea ia/prompts/09-front.md, agrega la fila a la bitácora y propón un commit por paso. No hagas commit.
+````
