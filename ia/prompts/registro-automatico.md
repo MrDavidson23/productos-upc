@@ -115,3 +115,24 @@ Criterios:
 - La migración se aplica limpia contra el Postgres del docker-compose.
 Al terminar: muéstrame cómo verificar las tablas y constraints con psql, crea ia/prompts/04-esquema.md, agrega la fila a la bitácora y propón el commit. No hagas commit.
 ````
+
+---
+
+### 2026-12-16 15:05:16 CST · sesión `d2b98e44`
+
+````text
+Implementa el paso 2 de ia/planes/02-plan.md: `npm run seed`.
+
+Antes, dos ajustes chicos: renombra api/prisma7.config.ts a prisma.config.ts (nombre estándar de Prisma) y agrega "postinstall": "prisma generate" en api/package.json para que un clon nuevo funcione. Instala @prisma/adapter-pg para el PrismaClient.
+
+Alcance: api/src/seed/ (seed.ts, csv-pipeline.ts, validators.ts) y el helper api/src/common/utils/iso-date.util.ts. Fuera de alcance: módulos de Nest, endpoints, Front.
+Reglas (las de ia/planes/01-analisis.md §3, con mis decisiones):
+- Parseo con csv-parse; el 100% de las líneas va a product_staging con upsert por source_line, estado y motivo.
+- Normalización segura: trim + mayúsculas en códigos, trim del UPC. Nada más se corrige.
+- Rechazos: columnas mal formadas, campos obligatorios vacíos, UPC inválido (longitud, caracteres, dígito verificador UPC-A), fechas no ISO o inválidas, UpdatedDate < DateAdded, subcategoría que no pertenece a su categoría.
+- UPC duplicado: gana la primera fila válida; la otra queda como UPC_CONFLICTO. Duplicado exacto: DUPLICADO_EXACTO.
+- Catálogo con upsert por código natural; auditoría tomada del CSV; upsert de admin y manager con bcrypt.
+- Idempotente: correrlo dos veces deja los mismos conteos.
+- Al final imprime el resumen: filas leídas, cargadas, rechazadas por estado, categorías, subcategorías, productos.
+Al terminar: córrelo dos veces, muéstrame ambos resúmenes y un SELECT status, count(*) FROM product_staging GROUP BY status; crea ia/prompts/05-seed.md, agrega la fila a la bitácora y propón el commit. No hagas commit.
+````

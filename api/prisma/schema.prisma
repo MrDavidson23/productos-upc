@@ -8,8 +8,14 @@
 // (prisma/migrations/<timestamp>_init/migration.sql) y quedan documentados ahí.
 
 generator client {
-  provider = "prisma-client"
-  output   = "../generated/prisma"
+  provider     = "prisma-client"
+  // Dentro de src/ a propósito: este generador siempre emite TypeScript
+  // fuente (no .js precompilado), así que tiene que vivir donde `nest build`
+  // (tsconfig.build.json, rootDir "./src") lo vaya a compilar junto al resto.
+  output       = "../src/generated/prisma"
+  // Imports internos en estilo CommonJS (coherente con el resto del proyecto:
+  // NestJS clásico, ts-node, Jest), no ESM.
+  moduleFormat = "cjs"
 }
 
 // En Prisma 7, `url` ya no se declara aquí: la URL para `migrate`/`generate`
