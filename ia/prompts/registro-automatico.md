@@ -136,3 +136,17 @@ Reglas (las de ia/planes/01-analisis.md §3, con mis decisiones):
 - Al final imprime el resumen: filas leídas, cargadas, rechazadas por estado, categorías, subcategorías, productos.
 Al terminar: córrelo dos veces, muéstrame ambos resúmenes y un SELECT status, count(*) FROM product_staging GROUP BY status; crea ia/prompts/05-seed.md, agrega la fila a la bitácora y propón el commit. No hagas commit.
 ````
+
+---
+
+### 2026-12-16 15:21:28 CST · sesión `d2b98e44`
+
+````text
+Primero un ajuste del paso 2: producto.source_line_id guarda el número de línea del archivo, pero el plan dice que debe guardar el Id del CSV. Guarda ahí el Id de la fila (columna Id) y renombra la columna a source_id con una migración nueva. Vuelve a correr el seed y confirma que el Id 108 queda con source_id = 108.
+
+Luego implementa los pasos 3 y 4 de ia/planes/02-plan.md:
+- Paso 3: módulo categories con GET /categories y GET /categories/:categoryCode/subcategories (404 si la categoría no existe). Crea un PrismaService con @prisma/adapter-pg para que lo usen todos los módulos.
+- Paso 4: POST /auth/login con body { username, password } → { accessToken }. bcrypt.compare, JWT HS256 firmado con JWT_SECRET del servidor y expiración JWT_EXPIRES_IN, con sub, username y role en el payload. 401 genérico "Credenciales inválidas" sin revelar si el usuario existe. Ignora cualquier header X-Jwt-Secret.
+Fuera de alcance: guards (paso 5), productos, Front.
+Al terminar: muéstrame curl para cada endpoint (login válido, usuario inexistente, contraseña incorrecta: los dos últimos deben dar la misma respuesta), crea ia/prompts/06-categorias-login.md, agrega la fila a la bitácora y propón un commit por paso. No hagas commit.
+````
