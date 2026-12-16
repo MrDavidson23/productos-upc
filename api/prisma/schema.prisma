@@ -55,9 +55,10 @@ model Producto {
   upcDescription String       @map("upc_description") @db.VarChar(255)
   subcategoriaId Int          @map("subcategoria_id")
   subcategoria   Subcategoria @relation(fields: [subcategoriaId], references: [id])
-  // Id del CSV de origen: solo trazabilidad, nunca único ni PK (ver
-  // ia/planes/02-plan.md §1 — el archivo repite el Id 50 para dos productos).
-  sourceLineId   Int?         @map("source_line_id")
+  // Columna Id del CSV de origen (no el número de línea del archivo): solo
+  // trazabilidad, nunca único ni PK (ver ia/planes/02-plan.md §1 — el propio
+  // archivo repite el Id 50 para dos productos distintos).
+  sourceId       Int?         @map("source_id")
   dateAdded      DateTime     @map("date_added") @db.Timestamptz()
   addedBy        String       @map("added_by") @db.VarChar(100)
   updatedDate    DateTime     @map("updated_date") @db.Timestamptz()

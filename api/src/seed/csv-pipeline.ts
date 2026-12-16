@@ -48,6 +48,8 @@ export interface StagingRecord {
 /** Fila que pasó todas las reglas y está lista para entrar al catálogo. */
 export interface CatalogProductInput {
   sourceLine: number;
+  /** Columna `Id` del CSV (no el número de línea): solo trazabilidad, puede repetirse. */
+  csvId: number;
   upcCode: string;
   upcDescription: string;
   categoryCode: string;
@@ -197,6 +199,7 @@ export function processCsv(rawCsv: string): PipelineResult {
     staging.push({ sourceLine, rawContent, status: 'OK', reason: null });
     products.push({
       sourceLine,
+      csvId: Number(record.Id),
       upcCode: upc,
       upcDescription: record.UpcDescription,
       categoryCode,

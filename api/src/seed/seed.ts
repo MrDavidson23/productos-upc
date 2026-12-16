@@ -95,7 +95,7 @@ async function main() {
           upcCode: product.upcCode,
           upcDescription: product.upcDescription,
           subcategoriaId: subcategoria.id,
-          sourceLineId: Number(product.sourceLine),
+          sourceId: product.csvId,
           dateAdded: product.dateAdded,
           addedBy: product.addedBy,
           updatedDate: product.updatedDate,
@@ -104,6 +104,7 @@ async function main() {
         update: {
           upcDescription: product.upcDescription,
           subcategoriaId: subcategoria.id,
+          sourceId: product.csvId,
           dateAdded: product.dateAdded,
           addedBy: product.addedBy,
           updatedDate: product.updatedDate,
