@@ -150,3 +150,19 @@ Luego implementa los pasos 3 y 4 de ia/planes/02-plan.md:
 Fuera de alcance: guards (paso 5), productos, Front.
 Al terminar: muéstrame curl para cada endpoint (login válido, usuario inexistente, contraseña incorrecta: los dos últimos deben dar la misma respuesta), crea ia/prompts/06-categorias-login.md, agrega la fila a la bitácora y propón un commit por paso. No hagas commit.
 ````
+
+---
+
+### 2026-12-16 15:30:04 CST · sesión `d2b98e44`
+
+````text
+Implementa los pasos 5 y 6 de ia/planes/02-plan.md.
+
+Paso 5: JwtAuthGuard (verifica Authorization: Bearer con JWT_SECRET del servidor; 401 si falta, es inválido o expiró) + RolesGuard con decorador @Roles + decorador @CurrentUser. Protege los endpoints de categories (admin y manager).
+Paso 6: ValidationPipe global (whitelist: true, 400 indicando el campo que falta), filtro global de excepciones (500 con mensaje genérico + traceId en la respuesta; el detalle y el traceId van solo al log) y CORS restringido a http://localhost:3001.
+
+Dos mejoras en auth: si el usuario no existe, haz igual un bcrypt.compare contra un hash fijo para que el tiempo de respuesta no revele si el correo existe. En categories, normaliza categoryCode a mayúsculas.
+
+Fuera de alcance: productos y Front.
+Al terminar, muéstrame curl para: categories sin token (401), con token inválido (401), con token de manager (200), login con body vacío (400 con el campo), y un error forzado que demuestre el 500 con traceId. Crea ia/prompts/07-guards-errores.md, agrega la fila a la bitácora y propón un commit por paso. No hagas commit.
+````
