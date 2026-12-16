@@ -1,0 +1,3 @@
+# Sesiones cuyo prompts NO se registran (prefijo de 8 caracteres del session_id).
+# 9b293f90 = conversación de planificación inicial (documentada a mano en ia/prompts/00-revision-inicial.md).
+9b293f90
