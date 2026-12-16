@@ -19,7 +19,7 @@
 |---|---|---|---|---|
 | 00 | Revisión inicial | Lista de trampas de seguridad, de modelado y de datos | Aceptado | Coincide con mi lectura. Elegí el "camino seguro": implementar la alternativa correcta y documentar cada desviación |
 | 00 | Revisión inicial | Opción "híbrida" (mantener la forma del contrato inseguro) | Descartado | Prefiero no exponer endpoints inseguros aunque los pida la especificación |
-| 01 | Auditoría | _pendiente_ | | |
+| 01 | Auditoría | Tabla de requisitos problemáticos con cita literal del PDF (14 puntos) + auditoría del CSV con script propio (`ia/planes/scripts/audit_csv.py`, confirma 17/18 filas de `00`) + diseño de staging para cargar el 100% sin romper `UpcCode` único / subcategoría∈categoría | Corregido: aclaré que son 17 líneas con defectos (109/110 no son defecto); agregué el riesgo del token en `localStorage`; staging idempotente (upsert por `source_line`, sin `run_id`). Confirmado: `SubCategoryCode` único global; la carga inicial respeta la auditoría del CSV; el conflicto de UPC lo gana la primera fila válida; los Ids 113 y 117 se rechazan sin deducir ni reinterpretar datos | Consistencia del documento; el riesgo de `localStorage` ya estaba aceptado en `00` y no podía faltar; `CLAUDE.md` exige que la carga sea idempotente (staging incluido); son datos históricos de migración que no quiero perder; el conflicto de UPC necesita una regla simple y determinista que no pierda el registro; la carga no debe inventar datos de negocio (igual que con los Ids 105 y 112) |
 | 02 | Plan | _pendiente_ | | |
 
 ## Desviaciones de la especificación (resumen)
