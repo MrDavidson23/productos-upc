@@ -13,8 +13,12 @@ export class CategoriesService {
   }
 
   async findSubcategories(categoryCode: string) {
+    // Los códigos se guardan en mayúsculas (mismo trim+upper del seed, ver
+    // ia/planes/01-analisis.md §3.2); normalizamos el parámetro de entrada
+    // para que /categories/beb/subcategories encuentre lo mismo que /BEB.
+    const normalizedCode = categoryCode.trim().toUpperCase();
     const categoria = await this.prisma.categoria.findUnique({
-      where: { code: categoryCode },
+      where: { code: normalizedCode },
       select: { id: true },
     });
     if (!categoria) {
