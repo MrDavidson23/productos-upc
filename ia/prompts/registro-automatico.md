@@ -98,3 +98,20 @@ Fuera de alcance: no escribas lógica de negocio, schema de Prisma, ni toques do
 Criterios: `npm run start:dev` en api/ responde en el puerto 3000 y `npm run dev` en web/ en el 3001.
 Al terminar: muéstrame cómo probarlo, crea ia/prompts/03-scaffold.md según la plantilla, agrega la fila a la bitácora y propón el mensaje de commit. No hagas commit.
 ````
+
+---
+
+### 2026-12-16 14:55:53 CST · sesión `d2b98e44`
+
+````text
+Antes del paso 1: en api/ hay versiones de Prisma desalineadas (prisma 8.0.0-rc.43 vs @prisma/client 7.10.1). Alinea ambas a la misma versión estable 7.x y explícame el cambio.
+
+Luego implementa el paso 1 de ia/planes/02-plan.md: schema.prisma + migración inicial (categoria, subcategoria, producto, product_staging, usuario).
+Alcance: api/prisma/ y lo mínimo de configuración para que Prisma lea DATABASE_URL del .env de la raíz. Fuera de alcance: seed, módulos de Nest, docker-compose.yml.
+Criterios:
+- upc_code CHAR(12) NOT NULL UNIQUE con CHECK (upc_code ~ '^\d{12}$') (si Prisma no soporta el CHECK, agrégalo a mano en el SQL de la migración y explícalo).
+- CHECK de status en product_staging y de role en usuario.
+- FKs categoria → subcategoria → producto con índices.
+- La migración se aplica limpia contra el Postgres del docker-compose.
+Al terminar: muéstrame cómo verificar las tablas y constraints con psql, crea ia/prompts/04-esquema.md, agrega la fila a la bitácora y propón el commit. No hagas commit.
+````

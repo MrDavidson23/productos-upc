@@ -1,0 +1,86 @@
+// Esquema de la base de datos del catálogo. Ver ia/planes/02-plan.md §1 para
+// el diseño y el porqué de cada decisión (claves naturales, normalización,
+// staging idempotente).
+//
+// Los CHECK (formato de upc_code, status de product_staging, role de usuario)
+// no son expresables en este lenguaje de esquema: Prisma no tiene un atributo
+// `@@check`. Se agregan a mano en el SQL de la migración generada
+// (prisma/migrations/<timestamp>_init/migration.sql) y quedan documentados ahí.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+// En Prisma 7, `url` ya no se declara aquí: la URL para `migrate`/`generate`
+// viene de `prisma7.config.ts` (datasource.url); el PrismaClient en tiempo de
+// ejecución la recibirá vía un driver adapter (@prisma/adapter-pg) cuando se
+// construya el servicio de Nest — fuera del alcance de este paso.
+datasource db {
+  provider = "postgresql"
+}
+
+model Categoria {
+  id            Int            @id @default(autoincrement())
+  code          String         @unique @db.VarChar(20)
+  name          String         @db.VarChar(100)
+  subcategorias Subcategoria[]
+
+  @@map("categoria")
+}
+
+model Subcategoria {
+  id          Int        @id @default(autoincrement())
+  // Único global (no compuesto con categoriaId): decisión del desarrollador
+  // en ia/planes/01-analisis.md §4.1, coincide con la convención CAT-SUB del CSV.
+  code        String     @unique @db.VarChar(20)
+  categoriaId Int        @map("categoria_id")
+  categoria   Categoria  @relation(fields: [categoriaId], references: [id])
+  productos   Producto[]
+
+  @@index([categoriaId])
+  @@map("subcategoria")
+}
+
+model Producto {
+  id             Int          @id @default(autoincrement())
+  // CHECK (upc_code ~ '^\d{12}$') agregado a mano en la migración.
+  upcCode        String       @unique @map("upc_code") @db.Char(12)
+  upcDescription String       @map("upc_description") @db.VarChar(255)
+  subcategoriaId Int          @map("subcategoria_id")
+  subcategoria   Subcategoria @relation(fields: [subcategoriaId], references: [id])
+  // Id del CSV de origen: solo trazabilidad, nunca único ni PK (ver
+  // ia/planes/02-plan.md §1 — el archivo repite el Id 50 para dos productos).
+  sourceLineId   Int?         @map("source_line_id")
+  dateAdded      DateTime     @map("date_added") @db.Timestamptz()
+  addedBy        String       @map("added_by") @db.VarChar(100)
+  updatedDate    DateTime     @map("updated_date") @db.Timestamptz()
+  modifiedBy     String       @map("modified_by") @db.VarChar(100)
+
+  @@index([subcategoriaId])
+  @@map("producto")
+}
+
+model ProductStaging {
+  id              Int      @id @default(autoincrement())
+  // Clave de upsert: cada línea del CSV tiene a lo sumo una fila de staging.
+  sourceLine      Int      @unique @map("source_line")
+  rawContent      Json     @map("raw_content")
+  // CHECK (status IN (...)) agregado a mano en la migración.
+  status          String   @db.VarChar(20)
+  reason          String?
+  lastProcessedAt DateTime @default(now()) @map("last_processed_at") @db.Timestamptz()
+
+  @@map("product_staging")
+}
+
+model Usuario {
+  id           Int      @id @default(autoincrement())
+  email        String   @unique @db.VarChar(255)
+  passwordHash String   @map("password_hash") @db.VarChar(255)
+  // CHECK (role IN ('admin','manager')) agregado a mano en la migración.
+  role         String   @db.VarChar(20)
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz()
+
+  @@map("usuario")
+}

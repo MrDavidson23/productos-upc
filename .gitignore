@@ -7,6 +7,9 @@ coverage/
 *.tsbuildinfo
 .DS_Store
 
+# Cliente de Prisma generado (api/prisma/schema.prisma -> generator client output)
+api/generated/
+
 # Nota: .env se versiona a propósito (lo pide la prueba; solo contiene valores de desarrollo).
 .env.local
 .env.*.local
