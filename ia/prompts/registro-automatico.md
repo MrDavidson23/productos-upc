@@ -45,3 +45,38 @@ Mis decisiones sobre los supuestos (quita el "pendiente" de cada uno):
 
 Recalcula el resumen esperado de la sección 3.5 con estas reglas (sin "~"). Actualiza la fila 01 de la bitácora en ia/README.md con estas decisiones y sus porqués, y registra en ia/prompts/01-auditoria.md que yo corregí los puntos 1-3.
 ````
+
+---
+
+### 2026-12-16 13:34:26 CST · sesión `d2b98e44`
+
+````text
+Con base en ia/planes/01-analisis.md (revisado por mí) y las decisiones de CLAUDE.md,
+genera un plan de implementación con:
+
+- Esquema de BD: tablas, llaves, índices, constraints (incluye tabla de staging de importación
+  que guarde el 100% de las filas crudas con estado y motivo de rechazo).
+- Lista final de endpoints (método, ruta, auth, rol, códigos de respuesta), señalando dónde
+  difiere de la especificación y por qué.
+- Estructura de módulos NestJS y de páginas/componentes Next.js.
+- Secuencia de pasos pequeños, cada uno con su mensaje de commit (Conventional Commits),
+  en este orden de prioridad: HU-01 → HU-03 → HU-02 → HU-04 → HU-E3 → HU-E2 → HU-E1.
+- Estimación de tiempo por paso; el límite es hoy a las 10:00 p. m.
+
+Guárdalo como ia/planes/02-plan.md. No implementes nada.
+````
+
+---
+
+### 2026-12-16 14:10:33 CST · sesión `d2b98e44`
+
+````text
+1. Fechas: la API debe devolver y aceptar exactamente YYYY-MM-DDTHH:mm:ssZ (sin milisegundos). Indica dónde se formatea (un helper usado al serializar productos).
+2. Login: POST /auth/login con body { username, password } (username = correo), conservando el nombre del campo del PDF. Respuesta { accessToken }.
+3. Contrato de productos en camelCase con los nombres del PDF: el body de POST/PUT usa upcCode, upcDescription, categoryCode, subCategoryCode; la respuesta incluye además id, categoryCode, subCategoryCode, dateAdded, addedBy, updatedDate, modifiedBy.
+4. HU-E2: agrega al paso del /health el servicio de la API en docker-compose.yml con healthcheck sobre /health (sin modificar el servicio db).
+5. Front: agrega logout (HU-03 criterio 6) y que cualquier 401 borre el token y redirija a /login.
+6. El seed hace upsert de los usuarios admin y manager para seguir siendo idempotente.
+
+Al guardar ia/planes/02-plan.md incluye una sección "Cambios pedidos por el desarrollador" con estos 7 puntos.
+````

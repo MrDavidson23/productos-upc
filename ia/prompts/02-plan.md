@@ -19,5 +19,16 @@ genera un plan de implementación con:
 Guárdalo como ia/planes/02-plan.md. No implementes nada.
 ```
 
-## Revisión (llenar después)
-- Cambios que hice al plan antes de aprobarlo y por qué.
+## Resultado
+- Entregable: [`planes/02-plan.md`](../planes/02-plan.md).
+- Contenido: esquema de BD (`categoria`, `subcategoria`, `producto`, `product_staging`, `usuario`; ORM Prisma), tabla final de endpoints con su diferencia frente al PDF y por qué, estructura de módulos de `api/` y de páginas/componentes de `web/`, y secuencia de 20 pasos con commit Conventional Commits y tiempo estimado por paso (orden HU-01→HU-03→HU-02→HU-04→HU-E3→HU-E2→HU-E1).
+- Archivos tocados: `ia/planes/02-plan.md` (nuevo). No se tocó código de `api/` ni `web/` (siguen con solo `.gitkeep`).
+
+## Revisión
+- Cambios que hice al plan antes de aprobarlo y por qué: pedí 6 ajustes a la primera versión, incorporados en la versión final de `planes/02-plan.md` (sección "Cambios pedidos por el desarrollador" de ese mismo documento):
+  1. Formato exacto de fechas (`YYYY-MM-DDTHH:mm:ssZ`, sin milisegundos) centralizado en un helper (`iso-date.util.ts`).
+  2. Contrato de `POST /auth/login` con body `{ username, password }` (`username` = correo, nombre de campo tomado del PDF).
+  3. Contrato de `producto` en camelCase con los nombres del PDF, incluyendo cómo se arman `categoryCode`/`subCategoryCode` en la respuesta a partir del `JOIN` con `subcategoria`/`categoria`.
+  4. HU-E2: el healthcheck de `/health` también se conecta al servicio de la API en `docker-compose.yml` (sin tocar el servicio `db`).
+  5. Front: logout explícito (HU-03 criterio 6) y que cualquier `401` limpie el token y redirija a `/login`.
+  6. El seed hace upsert de los usuarios `admin`/`manager`, no solo insert, para que siga siendo idempotente.
