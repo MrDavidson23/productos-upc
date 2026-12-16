@@ -28,6 +28,10 @@ export class JwtAuthGuard implements CanActivate {
     try {
       request.user = await this.jwtService.verifyAsync<JwtPayload>(token, {
         secret: this.configService.getOrThrow<string>('JWT_SECRET'),
+        // Fija el algoritmo esperado: sin esto, jsonwebtoken acepta cualquiera
+        // de los que declare el propio token (incluido "none" en libs mal
+        // configuradas); acá solo HS256 es válido, nunca lo que diga el token.
+        algorithms: ['HS256'],
       });
       return true;
     } catch {

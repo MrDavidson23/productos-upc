@@ -23,7 +23,7 @@ export class RolesGuard implements CanActivate {
 
     const request = context.switchToHttp().getRequest<Request>();
     if (!request.user || !requiredRoles.includes(request.user.role)) {
-      throw new ForbiddenException('No tenés permisos para esta acción.');
+      throw new ForbiddenException('No tiene permisos para realizar esta acción.');
     }
     return true;
   }
