@@ -166,3 +166,21 @@ Dos mejoras en auth: si el usuario no existe, haz igual un bcrypt.compare contra
 Fuera de alcance: productos y Front.
 Al terminar, muéstrame curl para: categories sin token (401), con token inválido (401), con token de manager (200), login con body vacío (400 con el campo), y un error forzado que demuestre el 500 con traceId. Crea ia/prompts/07-guards-errores.md, agrega la fila a la bitácora y propón un commit por paso. No hagas commit.
 ````
+
+---
+
+### 2026-12-16 15:38:50 CST · sesión `d2b98e44`
+
+````text
+Implementa los pasos 7 a 10 de ia/planes/02-plan.md: módulo products.
+
+- GET /products y GET /products/:id (admin y manager). GET /:id con id no numérico → 400; inexistente → 404.
+- POST /products y PUT /products/:id (solo admin): body { upcCode, upcDescription, categoryCode, subCategoryCode } validado con DTO (400 indicando el campo; upcCode de 12 dígitos con dígito verificador UPC-A válido, reutilizando validators.ts del seed). Normaliza los códigos a mayúsculas. La subcategoría debe existir y pertenecer a la categoría (400). UPC duplicado → 409, también en PUT si choca con otro producto. Auditoría (dateAdded, addedBy, updatedDate, modifiedBy) calculada desde @CurrentUser y la hora del servidor; si llegan en el body se descartan.
+- DELETE /products/:id (solo admin) → 204; inexistente → 404.
+- Respuesta con el contrato del plan (camelCase, categoryCode y subCategoryCode, fechas con toIsoSeconds sin milisegundos).
+- Manager en POST/PUT/DELETE → 403.
+
+Ajustes de pasada: fija algorithms: ['HS256'] al verificar el token y pasa a español neutro (sin voseo) los mensajes propios y los de validación de los DTO.
+
+Al terminar, muéstrame curl para cada caso (incluidos 400, 403, 404, 409 y un POST que mande dateAdded/addedBy falsos y demuestre que se ignoran). Crea ia/prompts/08-productos.md, agrega la fila a la bitácora y propón un commit por endpoint. No hagas commit.
+````
