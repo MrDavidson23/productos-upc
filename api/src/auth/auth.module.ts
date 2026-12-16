@@ -24,5 +24,8 @@ import { AuthService } from './auth.service';
   ],
   controllers: [AuthController],
   providers: [AuthService],
+  // Se reexporta JwtModule (-> JwtService) para que otros módulos puedan usar
+  // JwtAuthGuard con solo importar AuthModule, sin repetir su configuración.
+  exports: [JwtModule],
 })
 export class AuthModule {}

@@ -2,6 +2,7 @@ import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import * as bcrypt from 'bcrypt';
 import { UsersService } from '../users/users.service';
+import { JwtPayload } from './jwt-payload.interface';
 
 // Mensaje genérico, siempre el mismo sin importar el motivo (usuario
 // inexistente o contraseña incorrecta): evita enumeración de usuarios.
@@ -9,11 +10,12 @@ import { UsersService } from '../users/users.service';
 // de aceptación de HU-03 (ver ia/planes/01-analisis.md #5).
 const INVALID_CREDENTIALS_MESSAGE = 'Credenciales inválidas';
 
-export interface JwtPayload {
-  sub: number;
-  username: string;
-  role: string;
-}
+// Hash bcrypt de una contraseña inventada (no es ninguna credencial real) que
+// se usa SOLO para comparar contra ella cuando el usuario no existe: así
+// bcrypt.compare tarda lo mismo exista o no exista el correo, y el tiempo de
+// respuesta no delata si un email está registrado (mejora pedida por el
+// desarrollador, no estaba en ia/planes/02-plan.md).
+const DUMMY_PASSWORD_HASH = '$2b$10$QlqK6LOHMK1c7H/k7xdMxe33dgtzkVZN5uvSEow3myVSCwsLeux1e';
 
 @Injectable()
 export class AuthService {
@@ -24,11 +26,8 @@ export class AuthService {
 
   private async validateUser(username: string, password: string) {
     const user = await this.usersService.findByEmail(username);
-    if (!user) {
-      return null;
-    }
-    const passwordMatches = await bcrypt.compare(password, user.passwordHash);
-    return passwordMatches ? user : null;
+    const passwordMatches = await bcrypt.compare(password, user?.passwordHash ?? DUMMY_PASSWORD_HASH);
+    return user && passwordMatches ? user : null;
   }
 
   async login(username: string, password: string): Promise<{ accessToken: string }> {

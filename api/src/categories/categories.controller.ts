@@ -1,8 +1,11 @@
-import { Controller, Get, Param } from '@nestjs/common';
+import { Controller, Get, Param, UseGuards } from '@nestjs/common';
+import { Roles } from '../auth/decorators/roles.decorator';
+import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
+import { RolesGuard } from '../auth/guards/roles.guard';
 import { CategoriesService } from './categories.service';
 
-// Los guards de JWT/roles llegan en el paso 5 (ia/planes/02-plan.md); por
-// ahora estos endpoints quedan sin proteger a propósito.
+@UseGuards(JwtAuthGuard, RolesGuard)
+@Roles('admin', 'manager')
 @Controller()
 export class CategoriesController {
   constructor(private readonly categoriesService: CategoriesService) {}
