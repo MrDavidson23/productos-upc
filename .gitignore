@@ -4,6 +4,7 @@ dist/
 out/
 coverage/
 *.log
+*.tsbuildinfo
 .DS_Store
 
 # Nota: .env se versiona a propósito (lo pide la prueba; solo contiene valores de desarrollo).

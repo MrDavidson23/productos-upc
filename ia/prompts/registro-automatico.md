@@ -80,3 +80,21 @@ Guárdalo como ia/planes/02-plan.md. No implementes nada.
 
 Al guardar ia/planes/02-plan.md incluye una sección "Cambios pedidos por el desarrollador" con estos 7 puntos.
 ````
+
+---
+
+### 2026-12-16 14:17:48 CST · sesión `d2b98e44`
+
+````text
+Implementa el paso 0 de ia/planes/02-plan.md: scaffold de api/ y web/.
+
+Alcance:
+- api/: proyecto NestJS (TypeScript, npm) con `nest new` usando --skip-git (no debe crear un repo git anidado). Instala prisma, @prisma/client, @nestjs/jwt, @nestjs/config, bcrypt, class-validator, class-transformer y csv-parse. Justifica brevemente cada dependencia.
+- web/: Next.js con App Router, TypeScript, ESLint, sin src/. El script dev debe correr en el puerto 3001.
+- Borra api/.gitkeep y web/.gitkeep. Verifica que .gitignore cubra node_modules, dist y .next de ambos proyectos.
+
+Fuera de alcance: no escribas lógica de negocio, schema de Prisma, ni toques docker-compose.yml ni .env.
+
+Criterios: `npm run start:dev` en api/ responde en el puerto 3000 y `npm run dev` en web/ en el 3001.
+Al terminar: muéstrame cómo probarlo, crea ia/prompts/03-scaffold.md según la plantilla, agrega la fila a la bitácora y propón el mensaje de commit. No hagas commit.
+````
