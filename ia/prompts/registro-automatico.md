@@ -206,3 +206,28 @@ Implementa los pasos 11 a 15 de ia/planes/02-plan.md (Front en web/), más HU-E3
 
 Al terminar, pruébalo en el navegador como admin (crear, editar, eliminar) y como manager (sin botones; si fuerzo una escritura, 403). Crea ia/prompts/09-front.md, agrega la fila a la bitácora y propón un commit por paso. No hagas commit.
 ````
+
+---
+
+### 2026-12-16 16:02:46 CST · sesión `d2b98e44`
+
+````text
+Revisé el Front en el navegador y encontré estos problemas; corrígelos:
+
+1. Bug: al abrir "Editar", la subcategoría aparece vacía. El useEffect que limpia subCategoryCode al cambiar la categoría también corre al cargar el formulario (StrictMode ejecuta los efectos dos veces en dev y el useRef no lo evita). Mueve la limpieza al onChange del select de categoría; el useEffect solo debe cargar las subcategorías.
+2. El listado muestra las fechas con toLocaleString (hora local, formato de EE. UU.); muéstralas en ISO UTC, igual que el detalle.
+3. Concordancia: "El código UPC es obligatoria" → "obligatorio".
+4. HU-02 criterio 7: después de crear o editar, vuelve al listado y muestra una confirmación ("Producto creado" / "Producto actualizado").
+5. Si un manager entra directo a /products/new o /products/[id]/edit, redirígelo al listado.
+6. Desactiva cacheComponents y partialPrefetching en next.config.ts (dejan formularios anteriores ocultos en el DOM).
+
+Verifica en el navegador que editar un producto conserva su subcategoría. Registra en ia/prompts/09-front.md que estos 6 puntos los encontré yo al revisar, agrega la fila a la bitácora y propón el commit. No hagas commit.
+````
+
+---
+
+### 2026-12-16 17:20:12 CST · sesión `d2b98e44`
+
+````text
+Continue
+````

@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { ApiError } from '../lib/api-client';
 import { listCategories, listSubcategories, type Category, type Subcategory } from '../lib/categories-api';
@@ -14,11 +14,14 @@ interface ProductFormProps {
 
 type FieldErrors = Partial<Record<keyof ProductInput, string>>;
 
-const REQUIRED_FIELD_LABELS: Record<keyof ProductInput, string> = {
-  upcCode: 'El código UPC',
-  upcDescription: 'La descripción',
-  categoryCode: 'La categoría',
-  subCategoryCode: 'La subcategoría',
+// Mensaje completo por campo (no una plantilla compartida con un solo
+// adjetivo): "código" es masculino, "descripción"/"categoría"/"subcategoría"
+// son femeninas, así que un solo molde terminaba mal concordado para alguno.
+const REQUIRED_FIELD_MESSAGES: Record<keyof ProductInput, string> = {
+  upcCode: 'El código UPC es obligatorio.',
+  upcDescription: 'La descripción es obligatoria.',
+  categoryCode: 'La categoría es obligatoria.',
+  subCategoryCode: 'La subcategoría es obligatoria.',
 };
 
 export function ProductForm({ initialValue, submitLabel, onSubmit }: ProductFormProps) {
@@ -44,28 +47,29 @@ export function ProductForm({ initialValue, submitLabel, onSubmit }: ProductForm
     listProducts().then(setExistingProducts).catch(() => setExistingProducts([]));
   }, []);
 
-  // HU-E3: al cambiar la Categoría se recargan las SubCategorías y se limpia
-  // la selección anterior — salvo en el primer render en modo edición, que
-  // debe mantener la subcategoría ya guardada del producto.
-  const isInitialRender = useRef(true);
-
+  // El efecto SOLO carga las subcategorías de la categoría actual — nunca
+  // toca subCategoryCode. Antes limpiaba la selección acá adentro con un
+  // useRef para distinguir "primera carga" de "cambio real"; en StrictMode
+  // (dev) React monta, desmonta y vuelve a montar el componente para
+  // detectar efectos mal escritos, y ese segundo montaje reinicia el
+  // useRef — así que en modo edición la limpieza se disparaba igual y la
+  // subcategoría guardada se perdía. La limpieza ahora vive en el onChange
+  // del select (abajo): es un evento real del usuario, no una carga inicial.
   useEffect(() => {
     if (!categoryCode) {
       // eslint-disable-next-line react-hooks/set-state-in-effect -- vaciar el select al borrar la categoría, no un fetch.
       setSubcategories([]);
       return;
     }
-    const keepSelection = isInitialRender.current;
-    isInitialRender.current = false;
     listSubcategories(categoryCode)
-      .then((result) => {
-        setSubcategories(result);
-        if (!keepSelection) {
-          setSubCategoryCode('');
-        }
-      })
+      .then(setSubcategories)
       .catch(() => setSubcategories([]));
   }, [categoryCode]);
+
+  function handleCategoryChange(event: React.ChangeEvent<HTMLSelectElement>) {
+    setCategoryCode(event.target.value);
+    setSubCategoryCode('');
+  }
 
   const duplicateUpcWarning = useMemo(() => {
     const normalized = upcCode.trim();
@@ -81,7 +85,7 @@ export function ProductForm({ initialValue, submitLabel, onSubmit }: ProductForm
     const errors: FieldErrors = {};
     for (const key of Object.keys(values) as (keyof ProductInput)[]) {
       if (!values[key].trim()) {
-        errors[key] = `${REQUIRED_FIELD_LABELS[key]} es obligatoria.`;
+        errors[key] = REQUIRED_FIELD_MESSAGES[key];
       }
     }
     return errors;
@@ -133,7 +137,7 @@ export function ProductForm({ initialValue, submitLabel, onSubmit }: ProductForm
 
       <div className="field">
         <label htmlFor="categoryCode">Categoría</label>
-        <select id="categoryCode" value={categoryCode} onChange={(e) => setCategoryCode(e.target.value)}>
+        <select id="categoryCode" value={categoryCode} onChange={handleCategoryChange}>
           <option value="">Seleccione una categoría</option>
           {categories.map((category) => (
             <option key={category.code} value={category.code}>

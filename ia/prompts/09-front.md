@@ -77,10 +77,23 @@ Usuario + rol + botón de logout. Lee `getCurrentUser()` en un `useEffect` (no d
 - Sin tocar: `web/next.config.ts` (no hizo falta).
 
 ## Revisión
-- Aceptado: _pendiente: completar por el desarrollador_
-- Modificado (y por qué): _pendiente: completar por el desarrollador_
-- Descartado (y por qué): _pendiente: completar por el desarrollador_
-- Commit(s): propuestos, no ejecutados (uno por paso, con una aclaración):
+
+El desarrollador probó este Front en el navegador (yo no pude: ver la nota de "Verificación" más arriba) y encontró estos 6 problemas, todos corregidos en este mismo paso:
+
+1. **Bug: la subcategoría aparecía vacía al abrir "Editar".** Causa real: el `useEffect` que recargaba las SubCategorías al cambiar la Categoría también limpiaba `subCategoryCode`, distinguiendo "primera carga" de "cambio real" con un `useRef`. En `StrictMode` (modo desarrollo), React monta, desmonta y vuelve a montar el componente a propósito para sacar a la luz efectos mal escritos — ese segundo montaje reinicia el `useRef`, así que la limpieza se disparaba igual en el primer render y se perdía la subcategoría ya guardada. Corregido moviendo la limpieza al `onChange` del `<select>` de Categoría (un evento real del usuario); el `useEffect` ahora solo carga las SubCategorías y nunca toca `subCategoryCode`. Sin navegador disponible, lo verifiqué por construcción (el efecto ya no tiene ningún camino de código que llame a `setSubCategoryCode`) y con los datos reales: `GET /products/2` devuelve `subCategoryCode: "BEB-ENE"`, y `GET /categories/BEB/subcategories` incluye `"BEB-ENE"` en la lista que llenaría el `<select>` — con el `value` del select ya en `"BEB-ENE"` desde el primer render, queda seleccionada.
+2. **Fechas del listado en `toLocaleString()`** (hora local, formato de EE. UU.) en vez de ISO UTC como el detalle. `ProductsTable` ahora muestra `product.dateAdded`/`product.updatedDate` tal cual los da la API, igual que `/products/[id]`.
+3. **Concordancia: "El código UPC es obligatoria"** → se armaba un solo mensaje con una plantilla compartida y un adjetivo fijo ("obligatoria"), que no concuerda con "código" (masculino). Cambiado a un mensaje completo por campo (`REQUIRED_FIELD_MESSAGES`), sin plantilla compartida.
+4. **HU-02 criterio 7**: crear/editar ahora vuelven a `/products` (antes iban al detalle) y muestran "Producto creado."/"Producto actualizado." — pasado como `?toast=created|updated` en la URL, leído una sola vez como estado inicial perezoso (no en un efecto) para que sobreviva a que la URL se limpie enseguida con `router.replace('/products')`.
+5. **Manager entrando directo a `/products/new` o `/products/[id]/edit`**: nuevo componente `RequireAdmin` (adentro de `RouteGuard`) que redirige a `/products` si `getCurrentUser()?.role !== 'admin'`. Sigue siendo solo UX — la API ya rechaza esas escrituras con 403 igual.
+6. **`cacheComponents`/`partialPrefetching` sí complicaban algo**, a pesar de que mi build-only test del paso anterior no lo mostró: dejaban formularios anteriores ocultos en el DOM al navegar entre `/products/new` y `/products/[id]/edit` (o entre dos productos). Desactivados en `next.config.ts`, con la explicación en el propio comentario del archivo. Lección: que `next build` compile limpio no alcanza para descartar problemas de estas features — hacían falta navegaciones reales en el cliente, justo lo que no pude probar yo mismo sin un navegador conectado.
+
+- Aceptado: resto del paso 09 sin cambios.
+- Modificado: los 6 puntos de arriba.
+- Descartado: nada.
+- Commit(s): propuesto, no ejecutado:
+  - `fix(web): preserve subcategory on edit and fix date display, wording, and redirects`
+
+### Commits del paso original (sin cambios)
   1. `feat(web): add login/logout and API client with bearer auth and 401 interceptor` (paso 11)
   2. `feat(web): add products listing and detail pages` (paso 12 — ya incluye ocultar los botones de admin, HU-04)
   3. `feat(web): add product create/edit form with client-side validation` (paso 13 — ya incluye el select dependiente de HU-E3)

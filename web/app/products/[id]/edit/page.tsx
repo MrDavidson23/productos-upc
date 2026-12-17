@@ -3,6 +3,7 @@
 import { useParams, useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { ProductForm } from '../../../../components/ProductForm';
+import { RequireAdmin } from '../../../../components/RequireAdmin';
 import { RouteGuard } from '../../../../components/RouteGuard';
 import { ApiError } from '../../../../lib/api-client';
 import { getProduct, updateProduct, type Product, type ProductInput } from '../../../../lib/products-api';
@@ -23,7 +24,8 @@ function EditProductContent() {
 
   async function handleSubmit(input: ProductInput) {
     await updateProduct(id, input);
-    router.push(`/products/${id}`);
+    // HU-02 criterio 7: vuelve al listado con una confirmación.
+    router.push('/products?toast=updated');
   }
 
   if (error) {
@@ -44,7 +46,9 @@ function EditProductContent() {
 export default function EditProductPage() {
   return (
     <RouteGuard>
-      <EditProductContent />
+      <RequireAdmin>
+        <EditProductContent />
+      </RequireAdmin>
     </RouteGuard>
   );
 }

@@ -5,6 +5,7 @@
   --muted: #666666;
   --primary: #1a5fb4;
   --danger: #c0392b;
+  --success: #2e7d32;
   --surface: #f6f7f9;
 }
 
@@ -16,6 +17,7 @@
     --muted: #a0a0a0;
     --primary: #4f9bff;
     --danger: #ff6b5b;
+    --success: #5fd66b;
     --surface: #151515;
   }
 }
@@ -190,6 +192,15 @@ main {
 .field-error {
   color: var(--danger);
   font-size: 0.8rem;
+}
+
+.form-success {
+  color: var(--success);
+  background: color-mix(in srgb, var(--success) 10%, transparent);
+  border: 1px solid var(--success);
+  border-radius: 6px;
+  padding: 10px 12px;
+  font-size: 0.9rem;
 }
 
 .form-error {

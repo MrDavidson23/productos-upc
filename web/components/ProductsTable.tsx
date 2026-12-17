@@ -11,12 +11,6 @@ interface ProductsTableProps {
   onDelete: (id: number) => Promise<void>;
 }
 
-function formatDate(iso: string): string {
-  // Las fechas ya llegan como YYYY-MM-DDTHH:mm:ssZ (sin milisegundos); se
-  // muestran en el formato local del navegador, no se reformatea a mano.
-  return new Date(iso).toLocaleString();
-}
-
 export function ProductsTable({ products, isAdmin, onDelete }: ProductsTableProps) {
   const [pendingDelete, setPendingDelete] = useState<Product | null>(null);
   const [deleting, setDeleting] = useState(false);
@@ -57,8 +51,8 @@ export function ProductsTable({ products, isAdmin, onDelete }: ProductsTableProp
               <td>{product.upcCode}</td>
               <td>{product.categoryCode}</td>
               <td>{product.subCategoryCode}</td>
-              <td>{formatDate(product.dateAdded)}</td>
-              <td>{formatDate(product.updatedDate)}</td>
+              <td>{product.dateAdded}</td>
+              <td>{product.updatedDate}</td>
               <td>
                 {isAdmin && (
                   <div className="actions">
