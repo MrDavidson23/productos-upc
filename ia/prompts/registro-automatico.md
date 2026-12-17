@@ -286,3 +286,21 @@ Deben cubrir al menos:
 
 Borra o arregla los tests de ejemplo del scaffold si fallan. Agrega al README cómo correrlos (npm test en api/). Corre npm test y muéstrame el resumen. Crea ia/prompts/12-tests.md, agrega la fila a la bitácora y propón el commit. No hagas commit.
 ````
+
+---
+
+### 2026-12-16 20:29:10 CST · sesión `d2b98e44`
+
+````text
+Las filas 12 (HU-E2, health + Docker) y 13 (HU-E1, tests) de la bitácora de ia/README.md fueron aprobadas. Completa sus columnas "Decisión" y "Por qué", y la sección "Revisión" de ia/prompts/11-health.md e ia/prompts/12-tests.md, con esto:
+
+Fila 12 — Decisión: Aceptado. Por qué: se verificó que la imagen construye y el contenedor queda healthy, que /health responde 200 con la BD arriba y 503 con la BD abajo, y que las migraciones y el seed funcionan desde una base vacía. El servicio api va detrás del perfil "full" para no chocar con npm run start:dev en el puerto 3000. El cambio importFileExtension = "js" en schema.prisma corrigió un fallo real que solo aparecía en Linux, dentro de Docker.
+Commit: 4cec4ec feat(health): add GET /health endpoint and wire it into docker-compose
+
+Fila 13 — Decisión: Aceptado. Por qué: los 15 tests en 6 suites pasan en poco más de un segundo y cubren lo que pide HU-E1 (campos obligatorios, UPC único, login y permisos por rol), más la regla subcategoría ∈ categoría, la auditoría calculada en el servidor y el validador UPC-A con el Id 106 real del CSV. No necesitan base de datos ni Docker, así que el evaluador los puede correr sin preparar nada.
+Commit: 96d3745 test(api): add unit tests for product validation, UPC uniqueness, auth and roles
+
+En ambas secciones "Revisión": Modificado: nada. Descartado: nada.
+Agrega además una fila 14 "Revisión final": se clonó el repo desde GitHub en una carpeta aparte, con una base de datos vacía, y se siguió el README al pie de la letra (migraciones, seed, tests, API, Front y login en el navegador), sin errores.
+No toques código. Propón el commit. No hagas commit.
+````

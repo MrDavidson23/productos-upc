@@ -81,8 +81,7 @@ Al terminar, bajé el contenedor `api` del perfil `full` (`docker compose --prof
 - Modificado: `api/src/app.module.ts` (importa `HealthModule`), `api/prisma/schema.prisma` (`importFileExtension = "js"`), `docker-compose.yml` (servicio `api`), `README.md` (sección Docker opcional, tabla de endpoints, estructura del repo, voseo corregido).
 
 ## Revisión
-- Aceptado: _pendiente: completar por el desarrollador_
-- Modificado (y por qué): _pendiente: completar por el desarrollador_
-- Descartado (y por qué): _pendiente: completar por el desarrollador_
-- Commit(s): propuesto, no ejecutado:
-  - `feat(health): add GET /health endpoint and wire it into docker-compose`
+- Aceptado: se verificó que la imagen construye y el contenedor queda healthy, que `/health` responde 200 con la BD arriba y 503 con la BD abajo, y que las migraciones y el seed funcionan desde una base vacía. El servicio `api` va detrás del perfil `full` para no chocar con `npm run start:dev` en el puerto 3000. El cambio `importFileExtension = "js"` en `schema.prisma` corrigió un fallo real que solo aparecía en Linux, dentro de Docker.
+- Modificado (y por qué): nada.
+- Descartado (y por qué): nada.
+- Commit(s): `4cec4ec feat(health): add GET /health endpoint and wire it into docker-compose`

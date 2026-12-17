@@ -55,8 +55,7 @@ Nueva subsección "Pruebas automatizadas (HU-E1, extra)" dentro de la sección 3
 - Sin tocar: `src/app.controller.spec.ts`, `test/app.e2e-spec.ts`, `test/jest-e2e.json` (ya pasaban / no corren con `npm test`).
 
 ## Revisión
-- Aceptado: _pendiente: completar por el desarrollador_
-- Modificado (y por qué): _pendiente: completar por el desarrollador_
-- Descartado (y por qué): _pendiente: completar por el desarrollador_
-- Commit(s): propuesto, no ejecutado:
-  - `test(api): add unit tests for product validation, UPC uniqueness and auth`
+- Aceptado: los 15 tests en 6 suites pasan en poco más de un segundo y cubren lo que pide HU-E1 (campos obligatorios, UPC único, login y permisos por rol), más la regla subcategoría∈categoría, la auditoría calculada en el servidor y el validador UPC-A con el Id 106 real del CSV. No necesitan base de datos ni Docker, así que el evaluador los puede correr sin preparar nada.
+- Modificado (y por qué): nada.
+- Descartado (y por qué): nada.
+- Commit(s): `96d3745 test(api): add unit tests for product validation, UPC uniqueness, auth and roles`
