@@ -231,3 +231,23 @@ Verifica en el navegador que editar un producto conserva su subcategoría. Regis
 ````text
 Continue
 ````
+
+---
+
+### 2026-12-16 18:10:38 CST · sesión `d2b98e44`
+
+````text
+Escribe el README.md del proyecto (en español), reemplazando el actual. Debe permitir que el evaluador levante todo desde un clon nuevo sin configurar nada:
+
+1. Requisitos (Node 20/22, Docker).
+2. Levantar la BD: cp no hace falta porque .env ya está versionado; docker compose up -d.
+3. API: cd api && npm install && npx prisma migrate deploy && npm run seed && npm run start:dev (puerto 3000). Explica qué imprime el seed.
+4. Front: cd web && npm install && npm run dev (puerto 3001).
+5. Variables de entorno: lista las del .env y para qué sirve cada una (sin repetir valores secretos más allá de los de desarrollo que ya están en el .env).
+6. Credenciales de prueba (admin y manager) y un ejemplo de login con curl, más un ejemplo de GET /products con el token.
+7. Tabla de endpoints finales.
+8. "Supuestos y decisiones": resume cada desviación de la especificación y su porqué (POST /auth/login, sin X-Jwt-Secret, bcrypt, 401 genérico, expiración del token, Bearer en todas las peticiones, DELETE real, auditoría en el servidor, 500 con traceId, CORS restringido, carga por CLI, UPC como CHAR(12), staging del 100% de las filas y reglas de rechazo, token en localStorage como riesgo aceptado). Enlaza a ia/planes/01-analisis.md para el detalle.
+9. Estructura del repo y enlace a ia/README.md.
+
+Antes de terminar, verifica los pasos de verdad: clona el repo en una carpeta temporal, sigue el README al pie de la letra (con la BD que ya está corriendo) y confirma que la API y el Front levantan. Corrige el README si algún paso falla. Crea ia/prompts/10-readme.md, agrega la fila a la bitácora y propón el commit. No hagas commit.
+````
