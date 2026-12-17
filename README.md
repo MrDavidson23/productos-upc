@@ -54,11 +54,25 @@ Usuarios listos para login: admin@prueba.local, manager@prueba.local
 
 - **OK**: filas que pasaron todas las validaciones y quedaron cargadas (o actualizadas) en el catálogo.
 - **DUPLICADO_EXACTO**: la misma línea exacta (mismo UPC y mismo contenido) ya estaba cargada; no se repite.
-- **UPC_CONFLICTO**: un UPC repetido con contenido distinto; gana la primera fila válida del archivo, la(s) siguiente(s) quedan marcadas acá.
+- **UPC_CONFLICTO**: un UPC repetido con contenido distinto; gana la primera fila válida del archivo, la(s) siguiente(s) quedan marcadas aquí.
 - **ERROR_FORMATO**: la fila no tiene las 9 columnas esperadas (p. ej. una coma sin comillas en el texto).
 - **ERROR_VALIDACION**: algún campo obligatorio vacío, UPC con formato o dígito verificador inválido, fecha no ISO, `UpdatedDate` anterior a `DateAdded`, o una subcategoría que no pertenece a la categoría de la fila.
 
 El detalle fila por fila de por qué cada una cae en su estado está en [`ia/planes/01-analisis.md`](ia/planes/01-analisis.md) (sección 2) y queda también en la tabla `product_staging` de la base de datos. `npm run seed` se puede correr las veces que haga falta: es idempotente (upsert por código/UPC natural), nunca duplica nada.
+
+### Alternativa: levantar la API con Docker
+
+Para probar la imagen de producción de la API en un contenedor, en vez de `npm run start:dev` (HU-E2):
+
+```bash
+docker compose --profile full up -d --build
+docker compose ps   # "db" y "api" deben quedar (healthy)
+curl http://localhost:3000/health
+```
+
+Usa el mismo Postgres del paso 2 — dentro del contenedor, `DATABASE_URL` apunta al host `db` (la red interna de Compose), no a `localhost`. Si todavía no se corrieron `npx prisma migrate deploy` y `npm run seed` del paso 3 ni una vez, hay que hacerlo antes (desde `api/` en el host, con Postgres expuesto en `localhost:5432`): la imagen de Docker no migra ni siembra datos por su cuenta al arrancar, solo corre la API ya compilada.
+
+Por defecto (`docker compose up -d`, sin `--profile`) sigue levantando solo `db`, como en el paso 2 — el servicio `api` queda detrás del perfil `full` a propósito, para no chocar con `npm run start:dev` en el mismo puerto 3000 durante el desarrollo normal.
 
 ## 4. Levantar el Front
 
@@ -70,7 +84,7 @@ npm install
 npm run dev   # queda escuchando en el puerto 3001
 ```
 
-Abrí `http://localhost:3001/login`.
+Abrir `http://localhost:3001/login` en el navegador.
 
 ## 5. Variables de entorno
 
@@ -90,9 +104,9 @@ El Front (`web/`) solo necesita una variable propia, **sin secretos**, con un va
 
 | Variable | Para qué sirve | Valor por defecto |
 |---|---|---|
-| `NEXT_PUBLIC_API_URL` | URL base de la API a la que el navegador le pega. | `http://localhost:3000` (si no se define, `web/lib/api-client.ts` ya la usa) |
+| `NEXT_PUBLIC_API_URL` | URL base de la API a la que el navegador le hace las peticiones. | `http://localhost:3000` (si no se define, `web/lib/api-client.ts` ya la usa) |
 
-No hace falta crear ningún `.env` en `web/` para correr esto en local; si se necesita apuntar a otra API, alcanza con un `web/.env.local` con esa variable.
+No hace falta crear ningún `.env` en `web/` para correr esto en local; si se necesita apuntar a otra API, basta con un `web/.env.local` con esa variable.
 
 ## 6. Credenciales de prueba
 
@@ -134,12 +148,13 @@ curl http://localhost:3000/products -H "Authorization: Bearer $TOKEN"
 | `POST` | `/products` | Sí | admin | 201, 400, 401, 403, 409 |
 | `PUT` | `/products/:id` | Sí | admin | 200, 400, 401, 403, 404, 409 |
 | `DELETE` | `/products/:id` | Sí | admin | 204, 401, 403, 404 |
+| `GET` | `/health` | No | — | 200, 503 |
 
 El detalle de cada endpoint (contrato exacto del body/respuesta, y en qué difiere de la especificación original) está en [`ia/planes/02-plan.md`](ia/planes/02-plan.md) (sección 2).
 
 ## 8. Supuestos y decisiones
 
-La especificación original (`docs/PruebaTecnica_Productos_UPC.pdf`) trae varios requisitos inseguros, contradictorios o técnicamente incorrectos. Se revisaron uno por uno en [`ia/planes/01-analisis.md`](ia/planes/01-analisis.md) (con cita literal, riesgo concreto y alternativa) antes de escribir código; acá el resumen de cada desviación:
+La especificación original (`docs/PruebaTecnica_Productos_UPC.pdf`) trae varios requisitos inseguros, contradictorios o técnicamente incorrectos. Se revisaron uno por uno en [`ia/planes/01-analisis.md`](ia/planes/01-analisis.md) (con cita literal, riesgo concreto y alternativa) antes de escribir código; aquí el resumen de cada desviación:
 
 - **`POST /auth/login` con body**, no `GET` con usuario/contraseña en la URL: credenciales en una URL quedan en logs y en el historial del navegador.
 - **Sin `X-Jwt-Secret`**: el JWT_SECRET vive solo en el servidor. Si el Front pudiera decidir con qué secreto se firma (como pedía la especificación), cualquiera podría forjar un token de `admin`.
@@ -164,19 +179,21 @@ Detalle completo de cada punto, con la cita exacta del PDF y el riesgo concreto:
 .
 ├── api/                  # NestJS + Prisma + PostgreSQL (puerto 3000)
 │   ├── prisma/           # schema.prisma y migraciones
-│   └── src/
-│       ├── auth/         # login, guards de JWT/roles
-│       ├── categories/   # GET /categories (solo lectura)
-│       ├── products/     # CRUD de productos
-│       ├── seed/         # npm run seed (carga inicial del CSV)
-│       └── prisma/       # PrismaService compartido
+│   ├── src/
+│   │   ├── auth/         # login, guards de JWT/roles
+│   │   ├── categories/   # GET /categories (solo lectura)
+│   │   ├── products/     # CRUD de productos
+│   │   ├── health/       # GET /health (HU-E2)
+│   │   ├── seed/         # npm run seed (carga inicial del CSV)
+│   │   └── prisma/       # PrismaService compartido
+│   └── Dockerfile        # imagen de producción de la API (HU-E2)
 ├── web/                  # Next.js App Router (puerto 3001)
 │   ├── app/              # páginas: /login, /products, /products/:id, etc.
 │   ├── components/       # Navbar, RouteGuard, ProductForm, ...
 │   └── lib/               # api-client, auth, clientes de products/categories
 ├── data/productos.csv    # fuente oficial que carga `npm run seed`
 ├── docs/                 # especificación original (PDF)
-├── docker-compose.yml    # servicio "db" (PostgreSQL) — no se modifica
+├── docker-compose.yml    # servicio "db" (no se modifica) + "api" opcional (perfil "full", HU-E2)
 ├── .env                  # único archivo de variables de entorno del proyecto
 └── ia/                   # uso de IA documentado — ver ia/README.md
 ```

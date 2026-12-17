@@ -251,3 +251,19 @@ Escribe el README.md del proyecto (en español), reemplazando el actual. Debe pe
 
 Antes de terminar, verifica los pasos de verdad: clona el repo en una carpeta temporal, sigue el README al pie de la letra (con la BD que ya está corriendo) y confirma que la API y el Front levantan. Corrige el README si algún paso falla. Crea ia/prompts/10-readme.md, agrega la fila a la bitácora y propón el commit. No hagas commit.
 ````
+
+---
+
+### 2026-12-16 18:19:45 CST · sesión `d2b98e44`
+
+````text
+Implementa HU-E2 (paso 17 de ia/planes/02-plan.md):
+
+1. GET /health sin auth: responde 200 con { status: "ok", database: "up" } si un SELECT 1 a la BD funciona, y 503 con database: "down" si no. Sin detalles internos en la respuesta.
+2. Dockerfile para api/ (multi-stage, node 22, npm ci, prisma generate, nest build) y un servicio "api" en docker-compose.yml con healthcheck sobre /health. No modifiques el servicio db. Pon el servicio api detrás de un profile ("full") para que `docker compose up -d` siga levantando solo la BD y no choque con `npm run start:dev` en el puerto 3000. Dentro del contenedor, DATABASE_URL debe apuntar al host "db", no a localhost.
+3. Actualiza el README: sección opcional "Levantar la API con Docker" (docker compose --profile full up -d) y cambia la línea que dice que docker-compose.yml "no se modifica".
+4. Pasa a español neutro, sin voseo, el README ("Abrí", "acá", "le pega", "alcanza").
+
+Verifica: docker compose ps muestra api (healthy); curl /health → 200; detén la BD y confirma 503. Además, prueba las migraciones desde una base vacía: crea una BD temporal en el mismo Postgres, corre prisma migrate deploy y el seed contra ella, confirma el resumen y bórrala.
+Crea ia/prompts/11-health.md, agrega la fila a la bitácora y propón el commit. No hagas commit.
+````

@@ -8,14 +8,22 @@
 // (prisma/migrations/<timestamp>_init/migration.sql) y quedan documentados ahí.
 
 generator client {
-  provider     = "prisma-client"
+  provider            = "prisma-client"
   // Dentro de src/ a propósito: este generador siempre emite TypeScript
   // fuente (no .js precompilado), así que tiene que vivir donde `nest build`
   // (tsconfig.build.json, rootDir "./src") lo vaya a compilar junto al resto.
-  output       = "../src/generated/prisma"
+  output              = "../src/generated/prisma"
   // Imports internos en estilo CommonJS (coherente con el resto del proyecto:
   // NestJS clásico, ts-node, Jest), no ESM.
-  moduleFormat = "cjs"
+  moduleFormat        = "cjs"
+  // Sin esto, Prisma intenta adivinar la extensión de los imports internos
+  // leyendo el tsconfig del proyecto, y esa detección no es confiable entre
+  // plataformas: en macOS generaba "./internal/class.js" (correcto, tsc lo
+  // reescribe a .js al compilar) pero en Linux/musl (la imagen de Docker)
+  // generaba "./internal/class.ts" literal, que no existe tras compilar y
+  // rompía la API apenas arrancaba (MODULE_NOT_FOUND). Fijarlo en "js" saca
+  // esa detección de la ecuación.
+  importFileExtension = "js"
 }
 
 // En Prisma 7, `url` ya no se declara aquí: la URL para `migrate`/`generate`

@@ -22,6 +22,35 @@ services:
       timeout: 3s
       retries: 10
 
+  # Opcional: la API en un contenedor (HU-E2). `docker compose up -d` (sin
+  # --profile) sigue levantando solo la BD, como siempre, para no chocar con
+  # `npm run start:dev` en el puerto 3000 durante el desarrollo normal.
+  # Se levanta con: docker compose --profile full up -d
+  api:
+    build:
+      context: ./api
+    container_name: prueba-upc-api
+    restart: unless-stopped
+    profiles: ["full"]
+    ports:
+      - "3000:3000"
+    environment:
+      # Dentro del contenedor, Postgres se llama "db" (la red interna de
+      # Compose), no "localhost" como en .env (pensado para procesos que
+      # corren en la máquina host, p. ej. `npm run start:dev`).
+      DATABASE_URL: postgresql://${POSTGRES_USER:-prueba}:${POSTGRES_PASSWORD:-prueba123}@db:5432/${POSTGRES_DB:-productos_upc}
+      JWT_SECRET: ${JWT_SECRET}
+      JWT_EXPIRES_IN: ${JWT_EXPIRES_IN}
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:3000/health || exit 1"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 10s
+
   # Opcional: cliente web para inspeccionar la base de datos.
   # Se levanta con: docker compose --profile tools up -d
   adminer:
