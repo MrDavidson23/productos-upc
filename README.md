@@ -74,6 +74,15 @@ Usa el mismo Postgres del paso 2 — dentro del contenedor, `DATABASE_URL` apunt
 
 Por defecto (`docker compose up -d`, sin `--profile`) sigue levantando solo `db`, como en el paso 2 — el servicio `api` queda detrás del perfil `full` a propósito, para no chocar con `npm run start:dev` en el mismo puerto 3000 durante el desarrollo normal.
 
+### Pruebas automatizadas (HU-E1, extra)
+
+```bash
+cd api
+npm test
+```
+
+Son pruebas unitarias con Jest; no necesitan Docker ni una base de datos real (`PrismaService`, `UsersService` y `JwtService` van simulados con mocks), corren en un par de segundos. Cubren: validación de `CreateProductDto` (campos obligatorios, dígito verificador UPC-A), `ProductsService` (UPC duplicado → 409, subcategoría que no pertenece a la categoría → 400, auditoría calculada del usuario del token y la hora del servidor, nunca del body), `AuthService` (login válido y el mismo error tanto para usuario inexistente como para contraseña incorrecta), `RolesGuard` (un admin pasa, un manager en una ruta de admin recibe 403) y el dígito verificador UPC-A que también usa el seed.
+
 ## 4. Levantar el Front
 
 En otra terminal, con la API ya corriendo:

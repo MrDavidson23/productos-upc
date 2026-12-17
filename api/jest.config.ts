@@ -17,7 +17,18 @@ const config: Config = {
   transform: {
     '^.+\\.(t|j)s$': 'ts-jest',
   },
-  moduleNameMapper: pathsToModuleNameMapper(paths, { prefix: '<rootDir>/' }),
+  moduleNameMapper: {
+    ...pathsToModuleNameMapper(paths, { prefix: '<rootDir>/' }),
+    // El cliente generado por Prisma (src/generated/prisma) importa entre sí
+    // con especificadores ".js" que en realidad son archivos ".ts" (una
+    // convención de TypeScript moderno que `tsc` resuelve solo al compilar
+    // el proyecto completo). Jest no compila el proyecto, transpila cada
+    // archivo por separado, así que no lo resuelve solo: sin este mapeo
+    // (que saca el ".js" final de cualquier import relativo y deja que
+    // Jest encuentre el ".ts" por su cuenta), ningún test que toque
+    // PrismaService falla con "Cannot find module './internal/class.js'".
+    '^(\\.{1,2}/.*)\\.js$': '$1',
+  },
   collectCoverageFrom: [
     'src/**/*.(t|j)s',
     'libs/**/*.(t|j)s',

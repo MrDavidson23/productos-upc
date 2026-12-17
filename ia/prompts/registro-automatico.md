@@ -267,3 +267,22 @@ Implementa HU-E2 (paso 17 de ia/planes/02-plan.md):
 Verifica: docker compose ps muestra api (healthy); curl /health → 200; detén la BD y confirma 503. Además, prueba las migraciones desde una base vacía: crea una BD temporal en el mismo Postgres, corre prisma migrate deploy y el seed contra ella, confirma el resumen y bórrala.
 Crea ia/prompts/11-health.md, agrega la fila a la bitácora y propón el commit. No hagas commit.
 ````
+
+---
+
+### 2026-12-16 20:08:34 CST · sesión `d2b98e44`
+
+````text
+Implementa HU-E1 (paso 18 de ia/planes/02-plan.md): pruebas unitarias con Jest en api/, sin base de datos real (mock de PrismaService), para que corran rápido y sin Docker.
+
+Deben cubrir al menos:
+- Campos obligatorios: CreateProductDto rechaza body sin upcCode, categoryCode o subCategoryCode, y un UPC con dígito verificador inválido (usa validate de class-validator).
+- UPC único: ProductsService.create lanza ConflictException (409) si el UPC ya existe; update también si choca con otro producto.
+- Subcategoría que no pertenece a la categoría → BadRequestException.
+- Auditoría: create usa el usuario del token y la hora del servidor.
+- Login: AuthService devuelve accessToken con credenciales válidas, y la misma UnauthorizedException para usuario inexistente y para contraseña incorrecta.
+- Permisos por rol: RolesGuard deja pasar a admin, lanza ForbiddenException (403) para manager en una ruta con @Roles('admin').
+- Validador UPC-A del seed: acepta un UPC válido y rechaza el Id 106 (600133890832).
+
+Borra o arregla los tests de ejemplo del scaffold si fallan. Agrega al README cómo correrlos (npm test en api/). Corre npm test y muéstrame el resumen. Crea ia/prompts/12-tests.md, agrega la fila a la bitácora y propón el commit. No hagas commit.
+````
