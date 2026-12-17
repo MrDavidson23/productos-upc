@@ -103,9 +103,7 @@ Los números coinciden exactamente con los de `ia/planes/01-analisis.md` (secci�
 - Sin tocar, como pedía el alcance: módulos de Nest, endpoints, Front.
 
 ## Revisión
-- Aceptado: _pendiente: completar por el desarrollador_
-- Modificado (y por qué): _pendiente: completar por el desarrollador_
-- Descartado (y por qué): _pendiente: completar por el desarrollador_
-- Commit(s): propuestos, no ejecutados:
-  1. `chore(api): generate prisma client into src as cjs and add pg driver adapter`
-  2. `feat(seed): implement idempotent CSV load into staging and catalog`
+- Aceptado: El seed completo. Lo corrimos dos veces con el mismo resumen (120 leídas, 106 OK, 14 rechazadas), que coincide con la auditoría.
+- Modificado (y por qué): Pedí renombrar `prisma7.config.ts` a `prisma.config.ts` (nombre estándar) y agregar `postinstall: prisma generate` para que un clon nuevo funcione.
+- Descartado (y por qué): Nada. Un detalle que se corrigió en el paso 06: `source_line_id` guardaba el número de línea en vez del `Id` del CSV.
+- Commit(s): Hice un solo commit en lugar de los 2 propuestos: `7343599 feat(seed): implement idempotent CSV load into staging and catalog`

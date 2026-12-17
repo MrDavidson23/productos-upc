@@ -78,7 +78,7 @@ Usuario + rol + botón de logout. Lee `getCurrentUser()` en un `useEffect` (no d
 
 ## Revisión
 
-El desarrollador probó este Front en el navegador (yo no pude: ver la nota de "Verificación" más arriba) y encontró estos 6 problemas, todos corregidos en este mismo paso:
+El Front se probó en el navegador desde la sesión de revisión (Claude en el chat de planificación; esta sesión de Claude Code no tenía navegador, ver "Verificación" más arriba). Esa prueba encontró estos 6 problemas; pedí corregirlos todos y se verificó en el navegador que quedaron resueltos:
 
 1. **Bug: la subcategoría aparecía vacía al abrir "Editar".** Causa real: el `useEffect` que recargaba las SubCategorías al cambiar la Categoría también limpiaba `subCategoryCode`, distinguiendo "primera carga" de "cambio real" con un `useRef`. En `StrictMode` (modo desarrollo), React monta, desmonta y vuelve a montar el componente a propósito para sacar a la luz efectos mal escritos — ese segundo montaje reinicia el `useRef`, así que la limpieza se disparaba igual en el primer render y se perdía la subcategoría ya guardada. Corregido moviendo la limpieza al `onChange` del `<select>` de Categoría (un evento real del usuario); el `useEffect` ahora solo carga las SubCategorías y nunca toca `subCategoryCode`. Sin navegador disponible, lo verifiqué por construcción (el efecto ya no tiene ningún camino de código que llame a `setSubCategoryCode`) y con los datos reales: `GET /products/2` devuelve `subCategoryCode: "BEB-ENE"`, y `GET /categories/BEB/subcategories` incluye `"BEB-ENE"` en la lista que llenaría el `<select>` — con el `value` del select ya en `"BEB-ENE"` desde el primer render, queda seleccionada.
 2. **Fechas del listado en `toLocaleString()`** (hora local, formato de EE. UU.) en vez de ISO UTC como el detalle. `ProductsTable` ahora muestra `product.dateAdded`/`product.updatedDate` tal cual los da la API, igual que `/products/[id]`.
@@ -90,13 +90,7 @@ El desarrollador probó este Front en el navegador (yo no pude: ver la nota de "
 - Aceptado: resto del paso 09 sin cambios.
 - Modificado: los 6 puntos de arriba.
 - Descartado: nada.
-- Commit(s): propuesto, no ejecutado:
-  - `fix(web): preserve subcategory on edit and fix date display, wording, and redirects`
+- Commit(s): `7f0c59f fix(web): keep subcategory on edit, show UTC ISO dates, redirect after save, guard admin pages`
 
-### Commits del paso original (sin cambios)
-  1. `feat(web): add login/logout and API client with bearer auth and 401 interceptor` (paso 11)
-  2. `feat(web): add products listing and detail pages` (paso 12 — ya incluye ocultar los botones de admin, HU-04)
-  3. `feat(web): add product create/edit form with client-side validation` (paso 13 — ya incluye el select dependiente de HU-E3)
-  4. `feat(web): add product delete with confirmation` (paso 14)
-
-  Nota: `Navbar.tsx` (paso 15) y `ConfirmDialog.tsx` (paso 14) quedaron escritos junto con los archivos del paso 12 y 13 respectivamente, porque son parte del mismo componente que los necesita desde el primer render (`ProductsTable`/`RouteGuard`), no de un paso posterior. Si preferís el historial separado exactamente por paso, se puede mover con `git add -p` antes de cada commit; si no, alcanza con los 4 de arriba.
+### Commit del paso original
+Hice un solo commit con todo el Front que funcionaba (`0d29ce8 feat(web): add login, products list, detail, form and delete with role-based UI`) en lugar de los 4 propuestos, porque los componentes de cada paso dependían unos de otros desde el primer render.

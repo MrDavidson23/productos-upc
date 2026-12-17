@@ -78,12 +78,7 @@ Después de las pruebas verifiqué `SELECT count(*) FROM producto;` → `106`, i
 - Sin tocar, como pedía el alcance: Front.
 
 ## Revisión
-- Aceptado: _pendiente: completar por el desarrollador_
-- Modificado (y por qué): _pendiente: completar por el desarrollador_
-- Descartado (y por qué): _pendiente: completar por el desarrollador_
-- Commit(s): propuestos, no ejecutados (uno por endpoint/ajuste, como se pidió):
-  1. `fix(auth): pin jwt verification to HS256 and use neutral spanish messages`
-  2. `feat(products): add GET endpoints for listing and detail`
-  3. `feat(products): add POST /products with validation and server-computed audit`
-  4. `feat(products): add PUT /products/:id with validation`
-  5. `feat(products): add DELETE /products/:id`
+- Aceptado: El CRUD completo. Pasaron 18 casos probados con curl, incluida la auditoría falsa en el body (ignorada) y el token solo en el body (401).
+- Modificado (y por qué): Pedí fijar `algorithms: ['HS256']` y pasar los mensajes a español neutro.
+- Descartado (y por qué): El commit por endpoint: los 4 endpoints comparten controller, service y DTO, así que separarlos habría sido artificial.
+- Commit(s): `845d105 fix(auth): pin HS256 on verify and use neutral Spanish messages` y `52a9dbd feat(products): add CRUD endpoints with validation, 409 on duplicate UPC and server-computed audit`

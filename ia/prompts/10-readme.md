@@ -53,8 +53,7 @@ Nueve secciones, en el orden pedido. Algunas decisiones de redacción:
 - Sin tocar: todo lo demás — este paso es solo documentación.
 
 ## Revisión
-- Aceptado: _pendiente: completar por el desarrollador_
-- Modificado (y por qué): _pendiente: completar por el desarrollador_
-- Descartado (y por qué): _pendiente: completar por el desarrollador_
-- Commit(s): propuesto, no ejecutado:
-  - `docs: write project README with setup, endpoints, and assumptions`
+- Aceptado: El README completo, verificado clonando el repo desde GitHub.
+- Modificado (y por qué): Pedí quitar el voseo que quedó en algunas frases.
+- Descartado (y por qué): Nada.
+- Commit(s): `e85126e docs: complete README with setup, endpoints and assumptions`

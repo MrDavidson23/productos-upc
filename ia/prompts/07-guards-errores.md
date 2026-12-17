@@ -103,11 +103,7 @@ Reinicié la base (`docker compose start db`) y repetí la misma petición: volv
 - Sin tocar, como pedía el alcance: productos, Front.
 
 ## Revisión
-- Aceptado: _pendiente: completar por el desarrollador_
-- Modificado (y por qué): _pendiente: completar por el desarrollador_
-- Descartado (y por qué): _pendiente: completar por el desarrollador_
-- Commit(s): propuestos, no ejecutados (4, para que cada cambio quede chico y enfocado):
-  1. `feat(auth): add JWT guard and role guard, protect categories endpoints`
-  2. `fix(categories): normalize categoryCode to uppercase before lookup`
-  3. `fix(auth): compare dummy hash for unknown users to avoid timing leak`
-  4. `feat(api): add global exception filter, validation pipe and CORS config`
+- Aceptado: Guards, `ValidationPipe`, filtro de 500 con `traceId` y CORS. Probado con curl: sin token, token inválido, token firmado con otro secreto (401), manager (200), body vacío (400), JSON mal formado (400), CORS y tiempos del login.
+- Modificado (y por qué): Las 2 mejoras las pedí yo: hash falso para que el tiempo del login no revele si el correo existe, y `categoryCode` en mayúsculas.
+- Descartado (y por qué): Nada. Agrupé los 4 commits propuestos en 3 porque el hash falso y los guards estaban en el mismo archivo.
+- Commit(s): `6aedca7 feat(auth): add JWT and role guards, protect categories, harden login timing`, `0cc99a0 fix(categories): normalize categoryCode to uppercase before lookup` y `3008e3d feat(api): add global exception filter, validation pipe and CORS config`

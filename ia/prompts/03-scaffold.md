@@ -56,7 +56,7 @@ Ambos se probaron en este turno (arrancando en background y haciendo `curl`) y r
 - Sin tocar, como pedía el alcance: `docker-compose.yml`, `.env`, lógica de negocio, `prisma/schema.prisma`.
 
 ## Revisión
-- Aceptado: _pendiente: completar por el desarrollador_
-- Modificado (y por qué): _pendiente: completar por el desarrollador_
-- Descartado (y por qué): _pendiente: completar por el desarrollador_
-- Commit(s): propuesto, no ejecutado — `chore(repo): scaffold NestJS api and Next.js web projects`
+- Aceptado: Scaffold completo de `api/` y `web/`; los puertos 3000 y 3001; quitar los `AGENTS.md` que generan ambas CLIs.
+- Modificado (y por qué): Nada en este paso. En la revisión apareció `prisma` en 8.0.0-rc.43 (versión preliminar) y `@prisma/client` en 7.10.1; lo corregí al inicio del paso 04.
+- Descartado (y por qué): Nada.
+- Commit(s): `4aaa038 chore(repo): scaffold NestJS api and Next.js web projects`

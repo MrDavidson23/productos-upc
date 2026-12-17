@@ -66,9 +66,7 @@ cd api && npm run prisma:migrate:deploy && npm run prisma:generate
 - No se commiteó nada (`api/generated/prisma`, el cliente generado, queda fuera de git por diseño).
 
 ## Revisión
-- Aceptado: _pendiente: completar por el desarrollador_
-- Modificado (y por qué): _pendiente: completar por el desarrollador_
-- Descartado (y por qué): _pendiente: completar por el desarrollador_
-- Commit(s): propuestos, no ejecutados:
-  1. `fix(api): align prisma and @prisma/client to stable 7.10.1`
-  2. `feat(db): add prisma schema and initial migration for catalog and staging`
+- Aceptado: El esquema de los 5 modelos y los 3 `CHECK` agregados a mano en el SQL de la migración.
+- Modificado (y por qué): Antes de este paso pedí alinear `prisma` y `@prisma/client` a 7.10.1 estable: deben coincidir y una versión preliminar no es aceptable en una entrega.
+- Descartado (y por qué): Nada.
+- Commit(s): `83f78f7 fix(api): align prisma and @prisma/client to stable 7.10.1` y `460a0f1 feat(db): add prisma schema and initial migration for catalog and staging`

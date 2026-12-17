@@ -98,12 +98,7 @@ curl -i -X POST http://localhost:3000/auth/login \
 - Sin tocar, como pedía el alcance: guards, productos, Front.
 
 ## Revisión
-- Aceptado: _pendiente: completar por el desarrollador_
-- Modificado (y por qué): _pendiente: completar por el desarrollador_
-- Descartado (y por qué): _pendiente: completar por el desarrollador_
-- Commit(s): propuestos, no ejecutados (3, no 2: el fix de `source_id` queda aparte porque corrige el paso 2 ya commiteado):
-  1. `fix(seed): store csv Id column as producto.source_id instead of file line number`
-  2. `feat(categories): add read-only categories and subcategories endpoints`
-  3. `feat(auth): add POST /auth/login with JWT HS256 and generic 401`
-
-  Nota: `api/src/app.module.ts` quedó editado en un solo paso (cablea Prisma/Categories y Users/Auth a la vez); si querés el historial perfectamente separado por paso, se puede dividir con `git add -p api/src/app.module.ts` antes de los commits 2 y 3. Si no, con incluirlo entero en el commit 3 alcanza.
+- Aceptado: Categorías, `PrismaService` y login. Probado con curl: login válido, usuario inexistente y contraseña incorrecta (misma respuesta), 404 de categoría.
+- Modificado (y por qué): La corrección de `source_id` la pedí yo al revisar el paso 05; quedó como migración de `RENAME COLUMN`, sin pérdida de datos.
+- Descartado (y por qué): Nada. Quedaron pendientes para el paso 07 el 500 con body vacío y los guards, que ya estaban planeados.
+- Commit(s): `2da1122 fix(seed): store CSV Id in producto.source_id`, `4752ae3 feat(categories): add read-only categories and subcategories endpoints` y `4bcece5 feat(auth): add POST /auth/login with JWT HS256 and generic 401`
